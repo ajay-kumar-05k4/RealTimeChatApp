@@ -1,0 +1,200 @@
+/* Professional Chat App Styles */
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f5f5dc; /* Beige background */
+  margin: 0;
+  padding: 0;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+h2 {
+  color: #333;
+  margin-bottom: 20px;
+  text-shadow: none;
+  font-weight: bold;
+  font-size: 28px;
+  text-align: center;
+}
+
+/* Auth Section */
+#auth {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  padding: 30px;
+  width: 350px;
+  margin: 20px auto;
+}
+
+#auth h3 {
+  margin-top: 0;
+  color: #333;
+  text-align: center;
+  font-weight: 400;
+}
+
+#auth input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+#auth button {
+  width: 100%;
+  padding: 12px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  margin-top: 10px;
+}
+
+#auth button:hover {
+  background: #0056b3;
+}
+
+#auth p {
+  text-align: center;
+  margin: 10px 0;
+  color: #666;
+}
+
+/* Chat Section */
+#chat {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  padding: 30px;
+  width: 500px;
+  margin: 20px auto;
+  display: none;
+}
+
+#chat select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+#chat button {
+  width: 100%;
+  padding: 12px;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  margin-bottom: 20px;
+}
+
+#chat button:hover {
+  background: #218838;
+}
+
+#messages {
+  list-style: none;
+  padding: 0;
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 10px;
+  background: #f8f9fa;
+  margin-bottom: 20px;
+}
+
+#messages li {
+  margin: 8px 0;
+  padding: 10px 15px;
+  border-radius: 18px;
+  max-width: 70%;
+  word-wrap: break-word;
+  position: relative;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#messages li.own {
+  background: #007bff;
+  color: white;
+  text-align: right;
+  margin-left: auto;
+  border-bottom-right-radius: 4px;
+}
+
+#messages li.other {
+  background: #e9ecef;
+  color: #333;
+  text-align: left;
+  margin-right: auto;
+  border-bottom-left-radius: 4px;
+}
+
+#messages li.other::before {
+  content: attr(data-username);
+  font-weight: bold;
+  display: block;
+  margin-bottom: 5px;
+  color: #495057;
+  font-size: 12px;
+}
+
+/* Input Section */
+#chat input {
+  width: calc(100% - 80px);
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 16px;
+  margin-right: 10px;
+}
+
+#chat .input-group {
+  display: flex;
+  align-items: center;
+}
+
+#chat .input-group button {
+  width: 70px;
+  padding: 12px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+#chat .input-group button:hover {
+  background: #0056b3;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  #auth, #chat {
+    width: 90%;
+    padding: 20px;
+  }
+
+  #messages li {
+    max-width: 85%;
+  }
+}

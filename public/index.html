@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Real-Time Chat App</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h2>💬 Real-Time Chat (Socket.IO)</h2>
+
+  <div id="auth">
+    <div id="loginForm">
+      <h3>Login</h3>
+      <input id="loginUsername" type="text" placeholder="Username" />
+      <input id="loginPassword" type="password" placeholder="Password" />
+      <button id="loginBtn">Login</button>
+      <p id="loginMessage"></p>
+      <button id="switchToRegister">Register</button>
+    </div>
+    <div id="registerForm" style="display: none;">
+      <h3>Register</h3>
+      <input id="registerUsername" type="text" placeholder="Username" />
+      <input id="registerPassword" type="password" placeholder="Password" />
+      <button id="registerBtn">Register</button>
+      <p id="registerMessage"></p>
+      <button id="switchToLogin">Login</button>
+    </div>
+  </div>
+
+  <div id="chat">
+    <select id="roomSelect">
+      <option value="Sports">Sports</option>
+      <option value="Movies">Movies</option>
+      <option value="Tech">Tech</option>
+    </select>
+    <button id="joinRoomBtn">Join Room</button>
+    
+    <ul id="messages"></ul>
+    <div class="input-group">
+      <input id="msgBox" placeholder="Type a message..." />
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const authDiv = document.getElementById('auth');
+    const chatDiv = document.getElementById('chat');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    const loginUsername = document.getElementById('loginUsername');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginMessage = document.getElementById('loginMessage');
+    const switchToRegister = document.getElementById('switchToRegister');
+
+    const registerUsername = document.getElementById('registerUsername');
+    const registerPassword = document.getElementById('registerPassword');
+    const registerBtn = document.getElementById('registerBtn');
+    const registerMessage = document.getElementById('registerMessage');
+    const switchToLogin = document.getElementById('switchToLogin');
+
+    const roomSelect = document.getElementById('roomSelect');
+    const joinRoomBtn = document.getElementById('joinRoomBtn');
+    const msgBox = document.getElementById('msgBox');
+    const sendBtn = document.getElementById('sendBtn');
+    const messages = document.getElementById('messages');
+
+    let currentRoom = null;
+    let socket = null;
+    let currentUsername = null;
+
+    // Switch to register
+    switchToRegister.onclick = () => {
+      loginForm.style.display = 'none';
+      registerForm.style.display = 'block';
+    };
+
+    // Switch to login
+    switchToLogin.onclick = () => {
+      registerForm.style.display = 'none';
+      loginForm.style.display = 'block';
+    };
+
+    // Register
+    registerBtn.onclick = async () => {
+      const username = registerUsername.value;
+      const password = registerPassword.value;
+      const response = await fetch('/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const result = await response.json();
+      if (result.success) {
+        registerMessage.textContent = 'Registration successful! Please login.';
+        registerForm.style.display = 'none';
+        loginForm.style.display = 'block';
+      } else {
+        registerMessage.textContent = result.message;
+      }
+    };
+
+    // Login
+    loginBtn.onclick = async () => {
+      const username = loginUsername.value;
+      const password = loginPassword.value;
+      const response = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const result = await response.json();
+      if (result.success) {
+        currentUsername = username;
+        authDiv.style.display = 'none';
+        chatDiv.style.display = 'block';
+        socket = io('/chat');
+        setupChat();
+      } else {
+        loginMessage.textContent = result.message;
+      }
+    };
+
+    function setupChat() {
+      // Join a room
+      joinRoomBtn.onclick = () => {
+        const room = roomSelect.value;
+        currentRoom = room;
+        socket.emit('joinRoom', { roomName: room, username: currentUsername });
+        messages.innerHTML = '';
+      };
+
+      // Send message to room
+      sendBtn.onclick = () => {
+        if (currentRoom && msgBox.value.trim() !== '') {
+          socket.emit('sendRoomMessage', { room: currentRoom, message: msgBox.value });
+          msgBox.value = '';
+        }
+      };
+
+      // Display messages
+      socket.on('message', (data) => {
+        const li = document.createElement('li');
+        if (typeof data === 'string') {
+          li.textContent = data;
+          li.className = 'other'; // System messages like welcome
+        } else {
+          if (data.username === currentUsername) {
+            li.textContent = data.message;
+            li.className = 'own';
+          } else {
+            li.textContent = `${data.username}: ${data.message}`;
+            li.className = 'other';
+          }
+        }
+        messages.appendChild(li);
+        messages.scrollTop = messages.scrollHeight; // Auto scroll to bottom
+      });
+    }
+  </script>
+</body>
+</html>
